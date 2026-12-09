@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arena Gacha — Fan Simulator</title>
+<style>
+:root{--bg:#081326;--panel:#101f38;--panel2:#172b49;--gold:#f4c76a;--cyan:#76d9ef;--muted:#a9bad0;--text:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#19385a 0,#081326 55%,#050b16 100%);color:var(--text);font:15px/1.5 system-ui,Segoe UI,Arial}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid #ffffff20;background:#071225d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}nav{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:1px solid #ffffff25;background:#203a5d;color:white;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.15)}button.primary{background:linear-gradient(135deg,#d7a94f,#8f6425);color:#1a1720;border:0}button.danger{background:#6c2935}button.ghost{background:transparent}
+main{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
+.hero{text-align:center;padding:30px 12px 24px}.eyebrow{color:var(--cyan);letter-spacing:3px;font-size:12px;font-weight:800}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:8px 0;color:var(--gold);text-shadow:0 3px 24px #e8ad4c40}
+.sub{color:var(--muted);max-width:650px;margin:0 auto}
+.wallet{display:inline-flex;gap:18px;align-items:center;background:#122642;border:1px solid #e6c16b55;padding:10px 18px;border-radius:99px;margin-top:20px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:linear-gradient(160deg,#142947,#0c1a30);border:1px solid #ffffff20;border-radius:18px;padding:20px;box-shadow:0 16px 40px #0005}
+.banner{min-height:330px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(circle,#31577c,#132743 60%,#0c1a30)}
+.orb{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c9,#f2bb55 20%,#7c4d2d 60%,#162b4a 72%);box-shadow:0 0 35px #f4c76a99,0 0 100px #66d9ef55;display:grid;place-items:center;font-size:54px;margin:0 auto 18px}
+
+.roulette-emblem{width:190px;height:190px;margin:0 auto 18px;filter:drop-shadow(0 0 24px #b5aaff88)}
+.roulette-emblem svg{display:block;width:100%;height:100%}
+.wheel-spin{transform-origin:110px 110px;animation:wheelIdle 18s linear infinite}
+.banner.is-opening .wheel-spin{animation:wheelSpin .65s linear infinite}
+.banner.is-opening .roulette-emblem{filter:drop-shadow(0 0 34px #e5d6ff) brightness(1.3)}
+@keyframes wheelIdle{to{transform:rotate(360deg)}}
+@keyframes wheelSpin{to{transform:rotate(1440deg)}}
+
+.chest-logo{display:block;width:156px;height:190px;object-fit:contain;margin:0 auto 18px;border-radius:14px;background:#130d2b;box-shadow:0 0 35px #8c79ff55,0 0 90px #6b9bff22;animation:logoFloat 3s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-7px);filter:brightness(1.18)}}
+.banner.is-opening .roulette-emblem{animation:logoCharge .55s ease-in-out infinite alternate}
+@keyframes logoCharge{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.08);filter:brightness(1.65)}}\n.banner h2{margin:0;color:var(--gold);font-size:25px}.banner p{color:#d5e2f0;margin:6px 0 0}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.result{min-height:190px;display:flex;gap:16px;align-items:center;justify-content:center;text-align:left}.result img{width:118px;height:150px;object-fit:cover;border-radius:12px;border:2px solid var(--gold)}.result .placeholder{width:118px;height:150px;border-radius:12px;background:#203a5d;display:grid;place-items:center;font-size:42px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 12px}.section-head h2{margin:0;color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.char{background:#112541;border:1px solid #ffffff20;border-radius:13px;overflow:hidden}.char img{width:100%;height:170px;object-fit:cover;background:#203a5d}.char .info{padding:10px}.char b{display:block}.tag{font-size:11px;font-weight:800;letter-spacing:.5px}.tier1{color:#b9c4d4}.tier2{color:#75c8ff}.tier3{color:#b49aff}.tier4{color:#f0a85e}.tier5{color:#ffe27a}
+.tabs{display:flex;gap:8px;margin:20px 0}.tab.active{background:#b8873b;color:#17120a}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:13px;color:#c5d3e4}.field input,.field select,.field textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #ffffff30;background:#09172b;color:white;font:inherit}.field textarea{min-height:72px;resize:vertical}.admin-list{display:grid;gap:8px}.admin-item{display:flex;align-items:center;gap:10px;background:#0b1b31;padding:8px;border-radius:10px}.admin-item img{width:45px;height:55px;object-fit:cover;border-radius:6px}.admin-item .grow{flex:1;min-width:0}.admin-item .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hidden{display:none!important}.notice{padding:10px 12px;border-radius:10px;background:#193c48;color:#b9f1ed;font-size:13px;margin:10px 0}
+footer{text-align:center;color:#71859f;padding:28px 10px;font-size:12px}
+
+/* Gacha suspense animation */
+.banner{transition:filter .25s ease}
+.banner.is-opening{animation:screenPulse .55s ease-in-out infinite alternate;filter:saturate(1.35)}
+.banner.is-opening .orb{animation:orbCharge 1.15s cubic-bezier(.2,.8,.2,1) infinite;box-shadow:0 0 55px #fff2b8,0 0 130px #70dfffa8}
+.banner.is-opening .orb:after{content:"";position:absolute;width:210px;height:210px;border:2px solid #f8dc91;border-radius:50%;animation:ringSpin 1.6s linear infinite}
+.orb{position:relative}
+@keyframes orbCharge{0%{transform:scale(.82) rotate(0);filter:brightness(.85)}55%{transform:scale(1.12) rotate(180deg);filter:brightness(1.65)}100%{transform:scale(.94) rotate(360deg);filter:brightness(1.1)}}
+@keyframes ringSpin{from{transform:rotate(0) scale(.8);opacity:.9}to{transform:rotate(360deg) scale(1.25);opacity:0}}
+@keyframes screenPulse{from{box-shadow:0 0 0 #f4c76a00}to{box-shadow:inset 0 0 70px #f4c76a35}}
+.result.revealing{animation:revealPop .65s cubic-bezier(.15,.9,.25,1) both}
+.result.revealing img,.result.revealing .placeholder{animation:cardFlip .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes revealPop{0%{opacity:0;transform:translateY(18px) scale(.94);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{transform:translateY(0) scale(1)}}
+@keyframes cardFlip{0%{transform:perspective(700px) rotateY(85deg) scale(.8);opacity:0}100%{transform:perspective(700px) rotateY(0) scale(1);opacity:1}}
+button:disabled{opacity:.55;cursor:wait}
+
+
+/* Rarity-specific reveal styles */
+.result{position:relative;border-radius:16px;transition:background .35s,border-color .35s,box-shadow .35s}
+.result.rarity-tier1{background:linear-gradient(135deg,#263648,#101d30);border:1px solid #b9c4d455}
+.result.rarity-tier2{background:radial-gradient(circle at 50% 45%,#174b75,#10233d 72%);border:1px solid #75c8ff;box-shadow:0 0 24px #3cbcff55}
+.result.rarity-tier3{background:radial-gradient(circle at 50% 45%,#59317b,#211638 72%);border:1px solid #b49aff;box-shadow:0 0 30px #b66aff77}
+.result.rarity-tier4,.result.rarity-tier5{background:radial-gradient(circle at 50% 45%,#78521c,#291d16 70%);border:1px solid #ffe08a;box-shadow:0 0 35px #ffc34f99,inset 0 0 35px #ffd76a22}
+.result.rarity-tier2 img,.result.rarity-tier2 .placeholder{border:2px solid #72d8ff;box-shadow:0 0 22px #40bdff88}
+.result.rarity-tier3 img,.result.rarity-tier3 .placeholder{border:3px double #d7a0ff;clip-path:polygon(8% 0,92% 0,100% 12%,100% 88%,92% 100%,8% 100%,0 88%,0 12%);box-shadow:0 0 25px #c078ff99}
+.result.rarity-tier4 img,.result.rarity-tier4 .placeholder,.result.rarity-tier5 img,.result.rarity-tier5 .placeholder{border:3px solid #ffe18a;clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,6% 76%,6% 24%);box-shadow:0 0 35px #ffcf62}
+.result.rarity-tier4:before,.result.rarity-tier5:before{content:"✦  ✧  ✦";position:absolute;top:8px;right:14px;color:#ffe18a;letter-spacing:5px;font-size:18px;animation:sparkle 1s ease-in-out infinite alternate}
+.result.rarity-tier3:before{content:"✧  ✦  ✧";position:absolute;top:8px;right:14px;color:#d9aaff;letter-spacing:5px;animation:sparkle 1s ease-in-out infinite alternate}
+@keyframes sparkle{from{opacity:.35;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+.result .rarity-title{font-size:12px;letter-spacing:2px;font-weight:900;text-transform:uppercase}
+.result.rarity-tier4 .rarity-title,.result.rarity-tier5 .rarity-title{color:#ffe18a}
+.result.rarity-tier3 .rarity-title{color:#d7a0ff}
+.result.rarity-tier2 .rarity-title{color:#72d8ff}
+.result.rarity-tier1 .rarity-title{color:#c5d0dd}
+
+
+/* Cinematic roulette + impact reveal */
+#reelOverlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at center,#173553ee,#020713f5 75%);backdrop-filter:blur(9px)}
+#reelOverlay.show{display:flex}
+.reel-wrap{width:min(900px,100%);text-align:center}
+.reel-kicker{color:#b8eaff;font-size:12px;font-weight:900;letter-spacing:4px}
+.reel-title{font-size:clamp(24px,5vw,42px);font-weight:1000;color:#fff;margin:8px 0 20px;text-shadow:0 0 25px #65cfff}
+.reel-window{height:190px;position:relative;overflow:hidden;border:2px solid #9bdfff;border-radius:15px;background:linear-gradient(180deg,#071426,#142b46);box-shadow:0 0 35px #45baff55,inset 0 0 35px #0009}
+.reel-window:before{content:"";position:absolute;z-index:2;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#fff;box-shadow:0 0 12px 4px #ffe28a}
+.reel-window:after{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(90deg,#061020 0%,transparent 16%,transparent 84%,#061020 100%)}
+.reel-track{height:100%;display:flex;align-items:center;gap:10px;padding:0 12px;will-change:transform}
+.reel-card{flex:0 0 116px;height:158px;border:2px solid #ffffff22;border-radius:10px;background:#182b43;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.reel-card img{width:100%;height:119px;object-fit:cover;background:#253d58}
+.reel-card .reel-placeholder{height:119px;display:grid;place-items:center;font-size:35px;background:linear-gradient(140deg,#284766,#101b2d)}
+.reel-card b{font-size:10px;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel-card.common{border-color:#aebdce}.reel-card.rare{border-color:#72d8ff;box-shadow:0 0 10px #72d8ff55}.reel-card.epic{border-color:#d7a0ff;box-shadow:0 0 13px #d7a0ff66}.reel-card.legendary{border-color:#ffe18a;box-shadow:0 0 16px #ffe18a88}
+.reel-status{color:#c7d8e9;margin:14px 0;font-weight:700;letter-spacing:1px}
+#winOverlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:#02050deF;backdrop-filter:blur(12px)}
+#winOverlay.show{display:flex}
+.win-panel{width:min(540px,100%);position:relative;text-align:center;padding:26px 20px 22px;border-radius:22px;border:2px solid var(--win-color,#ffe18a);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--win-color,#ffe18a) 30%,#101b2d),#091426 65%);box-shadow:0 0 55px color-mix(in srgb,var(--win-color,#ffe18a) 55%,transparent),0 25px 90px #000}
+.win-panel.slam{animation:winSlam .72s cubic-bezier(.12,.88,.2,1.25) both}
+.win-panel:before{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--win-color,#ffe18a) 55%,transparent);border-radius:15px;pointer-events:none}
+.win-rarity{font-weight:1000;letter-spacing:5px;color:var(--win-color,#ffe18a);font-size:13px}
+.win-art{width:min(230px,65vw);height:270px;object-fit:cover;border-radius:14px;border:3px solid var(--win-color,#ffe18a);box-shadow:0 0 35px color-mix(in srgb,var(--win-color,#ffe18a) 65%,transparent);margin:16px auto 12px;display:block}
+.win-art-placeholder{width:190px;height:240px;margin:16px auto 12px;display:grid;place-items:center;font-size:75px;border:3px solid var(--win-color,#ffe18a);border-radius:18px;background:#ffffff12;box-shadow:0 0 35px color-mix(in srgb,var(--win-color,#ffe18a) 65%,transparent)}
+.win-name{font-size:clamp(26px,6vw,40px);font-weight:1000;color:white;text-shadow:0 2px 18px var(--win-color,#ffe18a);margin:4px 0}
+.win-desc{color:#c8d6e7;margin:4px 0 16px}
+.win-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+@keyframes winSlam{0%{transform:scale(2.2) rotate(-4deg);opacity:0;filter:brightness(3) blur(8px)}55%{transform:scale(.88) rotate(1deg);opacity:1;filter:brightness(1.8) blur(0)}75%{transform:scale(1.06)}100%{transform:scale(1);filter:brightness(1)}}
+body.screen-hit{animation:screenHit .42s ease-out}
+@keyframes screenHit{0%{transform:translate(0,0)}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-5px)}48%{transform:translate(-5px,-2px)}65%{transform:translate(4px,3px)}100%{transform:translate(0,0)}}
+@media(max-width:600px){.reel-window{height:168px}.reel-card{flex-basis:100px;height:140px}.reel-card img,.reel-card .reel-placeholder{height:103px}.win-art{height:220px}}
+
+
+.orb{width:190px;height:190px;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;margin:0 auto 18px}
+.orb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 16px #b68cffaa) drop-shadow(0 0 30px #e8b95b55)}
+.reel-track{box-sizing:border-box}
+.reel-card.winner-stop{border-color:#fff2a8;box-shadow:0 0 28px 8px #ffe18a;transform:scale(1.06)}
+#reelOverlay.show .reel-window{animation:reelFramePulse .8s ease-in-out infinite alternate}
+@keyframes reelFramePulse{from{box-shadow:0 0 18px #45baff44,inset 0 0 20px #0009}to{box-shadow:0 0 42px #ffe18a99,inset 0 0 35px #0009}}
+
+@media(max-width:760px){.layout,.admin-grid{grid-template-columns:1fr}.result{flex-direction:column;text-align:center}.result img,.result .placeholder{width:130px;height:160px}}
+
+/* Lavender-indigo palette sampled from the user's reference image (#4b4c7e) */
+:root{--bg:#4b4c7e;--panel:#41436f;--panel2:#565887;--gold:#e2dff3;--cyan:#c7c9f1;--muted:#d0d1e5;--text:#fbfbff}
+body{background:radial-gradient(ellipse at 50% -15%,#7779a9 0,#5a5c8d 36%,#4b4c7e 78%,#41436f 100%);color:var(--text)}
+header{background:#3c3e69ed;border-bottom:1px solid #c9c9ed55}
+.brand{color:#e8e7f7}
+h1{color:#f0efff;text-shadow:0 3px 24px #c8c8ff55}
+.panel{background:linear-gradient(155deg,#5b5d8c,#41436f);border-color:#c7c8e955;box-shadow:0 16px 40px #24264a55}
+.banner{background:radial-gradient(circle at 50% 38%,#7779aa,#555783 58%,#41436f)}
+.banner h2,.section-head h2{color:#f0efff}
+.banner p,.sub{color:#e0e1f4}
+button,.btn{background:#65679a;border-color:#bfc1e855;color:#fff}
+button.primary{background:linear-gradient(135deg,#deddf5,#aaaedb);color:#292b52;border:1px solid #f5f4ff}
+button.danger{background:#754b69}
+button.ghost{background:#3f416b;color:#f1f0ff}
+.wallet{background:#555783;border-color:#c9c8ef88}
+.field label{color:#e4e4f5}
+.field input,.field select,.field textarea{background:#3d3f69;border-color:#bfc1e855;color:#fff}
+.admin-item{background:#454773}
+.char{background:#454773;border-color:#bfc1e855}
+.reel-window{border-color:#c9c9f2;background:linear-gradient(180deg,#35375f,#66689a);box-shadow:0 0 35px #c6c6ff55,inset 0 0 35px #24264a99}
+.reel-title{color:#fff;text-shadow:0 0 25px #d0d0ff}
+#reelOverlay{background:radial-gradient(ellipse at center,#626493f2,#292b50fa 78%)}
+#winOverlay{background:#292b50df}
+.win-panel{background:linear-gradient(160deg,#696b9b,#3e406a);border-color:#e1defa}
+.notice{background:#626493;color:#f4f3ff}
+footer{color:#dedff2}
+.chest-logo{background:transparent;box-shadow:0 0 30px #c9c8ff66,0 0 70px #aeb0ff33}
+#musicToggle{min-width:145px}
+
+
+/* Staged reward reveal: artwork hits first, settles smaller, then details appear */
+.win-panel.slam{animation:winPanelEnter .55s cubic-bezier(.16,.9,.24,1) both}
+#winArt{position:relative;z-index:2;transform-origin:center center;animation:artImpact 1.05s cubic-bezier(.12,.82,.18,1) both}
+#winArt .win-art,#winArt .win-art-placeholder{will-change:transform,filter;}
+#winRarity,#winName,#winDesc,#multiRewards,.win-actions{opacity:0;transform:translateY(18px);animation:detailReveal .48s ease-out forwards;animation-delay:.88s}
+#winRarity{animation-delay:.82s}
+#winName{animation-delay:1.02s}
+#winDesc{animation-delay:1.16s}
+#multiRewards{animation-delay:1.22s}
+.win-actions{animation-delay:1.3s}
+@keyframes winPanelEnter{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+@keyframes artImpact{0%{opacity:0;transform:translateY(-32vh) scale(3.25) rotate(-7deg);filter:brightness(3.4) blur(7px)}28%{opacity:1;transform:translateY(0) scale(2.15) rotate(2deg);filter:brightness(2.1) blur(0)}45%{transform:translateY(0) scale(2.35) rotate(-1deg);filter:brightness(1.65)}72%{transform:translateY(0) scale(.88) rotate(0);filter:brightness(1.2)}88%{transform:scale(1.06)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+@keyframes detailReveal{to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){@keyframes artImpact{0%{opacity:0;transform:translateY(-28vh) scale(2.8) rotate(-7deg);filter:brightness(3.2) blur(7px)}28%{opacity:1;transform:translateY(0) scale(1.9) rotate(2deg);filter:brightness(2) blur(0)}45%{transform:scale(2.05)}72%{transform:scale(.86)}88%{transform:scale(1.05)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}}
+
+
+/* Continuous collection-card ribbon in place of the wheel emblem */
+.preview-window{width:min(560px,88vw);height:176px;margin:0 auto 18px;overflow:hidden;position:relative;border:1px solid #c9c9f288;border-radius:15px;background:linear-gradient(180deg,#3c3e69aa,#686a9a88);mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%)}
+.preview-track{height:100%;width:max-content;display:flex;align-items:center;gap:12px;padding:10px 12px;animation:collectionMarquee 20s linear infinite;will-change:transform}
+.preview-card{width:108px;height:148px;flex:0 0 108px;overflow:hidden;border:1px solid #ffffff55;border-radius:10px;background:#41436f;display:flex;flex-direction:column}
+.preview-card img{width:100%;height:112px;object-fit:cover;background:#33365f}
+.preview-card .preview-placeholder{height:112px;display:grid;place-items:center;font-size:30px;background:#565887}
+.preview-card b{font-size:10px;padding:4px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+@keyframes collectionMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.banner.is-opening .preview-track{animation-duration:3.5s}
+@media(max-width:600px){.preview-window{height:158px}.preview-card{width:94px;height:132px;flex-basis:94px}.preview-card img,.preview-card .preview-placeholder{height:98px}}
+.reel-card,.reel-card.common,.reel-card.rare,.reel-card.epic,.reel-card.legendary,.reel-card.winner-stop{border:1px solid #ffffff35;box-shadow:none;transform:none}
+.win-panel,.win-panel.slam{animation:none!important;box-shadow:none!important;filter:none!important}
+.win-panel:before{display:none!important}
+#winArt,#winArt .win-art,#winArt .win-art-placeholder,#winRarity,#winName,#winDesc,#multiRewards,.win-actions{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+.win-art,.win-art-placeholder{box-shadow:none!important;border:1px solid #d1d1e8!important}
+body.screen-hit{animation:none!important}
+
+</style>
+</head>
+<body>
+<header><div class="brand">✦ ARENA GACHA</div><nav><button class="ghost" id="homeNav">Trang Gacha</button><button class="ghost" id="adminNav">Quản trị</button></nav></header>
+<main>
+<section id="gachaPage">
+<div class="layout">
+<div class="panel banner"><div>
+<div class="preview-window" aria-label="Các thẻ nhân vật đang chạy">
+ <div class="preview-track" id="previewTrack"></div>
+</div>
+<h2>VÒNG QUAY MAY MẮN</h2><p>May mắn sẽ gọi tên ai?</p>
+<div class="actions"><button class="primary" id="pull1">✦ QUAY NGAY ✦</button><button class="ghost" id="musicToggle" type="button">♫ ÂM THANH: BẬT</button></div>
+</div></div>
+</div>
+<div class="section-head"><h2>BỘ SƯU TẬP</h2><span class="muted" id="count"></span></div><div class="cards" id="collection"></div>
+<div class="section-head"><h2>LỊCH SỬ NHẬN</h2><button class="ghost" id="clearHistory">Xóa lịch sử</button></div><div id="history" class="panel muted">Chưa có lượt mở nào.</div>
+</section>
+<section id="adminPage" class="hidden">
+<div class="hero"><div class="eyebrow">CẤU HÌNH RIÊNG CỦA BẠN</div><h1>QUẢN TRỊ BỘ SƯU TẬP</h1><p class="sub">Thêm nhân vật, tải ảnh từ thiết bị và chọn cấp độ hiếm. Mọi nhân vật có tỷ lệ xuất hiện bằng nhau.</p></div>
+<div class="notice">Lưu ý: dữ liệu hiện được lưu cục bộ bằng trình duyệt (localStorage). Nếu xóa dữ liệu trình duyệt hoặc đổi thiết bị, dữ liệu có thể không còn.</div>
+<div class="admin-grid">
+<div class="panel"><h2 id="formTitle">Thêm nhân vật</h2><form id="charForm">
+<input type="hidden" id="editId">
+<div class="field"><label for="name">Tên nhân vật *</label><input id="name" required maxlength="50" placeholder="Ví dụ: Chiến binh Ánh Sáng"></div>
+<div class="field"><label for="rarity">Độ hiếm</label><select id="rarity"><option value="tier1">Tinh anh</option><option value="tier2">Cao thủ</option><option value="tier3">Đại cao thủ</option><option value="tier4">Chiến tướng</option><option value="tier5">Chiến Thần</option></select></div>
+
+
+<div class="field"><label for="imageFile">Ảnh nhân vật (tải từ thiết bị)</label><input id="imageFile" type="file" accept="image/*"></div>
+<div class="field"><label for="description">Mô tả (không bắt buộc)</label><textarea id="description" placeholder="Thông tin ngắn về nhân vật..."></textarea></div>
+<div class="actions" style="justify-content:flex-start"><button class="primary" type="submit">Lưu nhân vật</button><button type="button" id="cancelEdit" class="ghost">Làm mới</button></div>
+</form></div>
+<div class="panel"><div class="section-head"><h2>Danh sách nhân vật</h2><button id="resetDemo" class="ghost">Khôi phục mẫu</button></div><div id="adminList" class="admin-list"></div></div>
+</div>
+</section>
+
+<div id="reelOverlay" aria-live="polite"><div class="reel-wrap"><div class="reel-kicker">ARENA GACHA • TRIỆU HỒI</div><div class="reel-title">PHẦN THƯỞNG ĐANG ĐẾN...</div><div class="reel-window"><div class="reel-track" id="reelTrack"></div></div><div class="reel-status" id="reelStatus">Đang quay...</div></div></div>
+<div id="winOverlay"><div class="win-panel" id="winPanel"><div class="win-rarity" id="winRarity">✦ HUYỀN THOẠI ✦</div><div id="winArt"></div><div class="win-name" id="winName">Phần thưởng</div><p class="win-desc" id="winDesc"></p><div id="multiRewards"></div><div class="win-actions"><button class="primary" id="winClose">TIẾP TỤC</button></div></div></div>
+
+<audio id="openingMusic" src="opening_music.mp3" preload="auto" loop></audio>
+</main>
+<footer>ARENA GACHA • Dự án fan-made, không phải sản phẩm chính thức của Garena hay Liên Quân Mobile.</footer>
+<script>
+const KEY='arenaGacha_v1';
+const demo=[
+{id:'a1',name:'Kiếm Sĩ Bình Minh',rarity:'tier5',image:'',description:'Chiến binh Chiến Thần.'},
+{id:'a2',name:'Pháp Sư Ngân Hà',rarity:'tier4',image:'',description:'Sức mạnh từ những vì sao.'},
+{id:'a3',name:'Hộ Vệ Lam Sơn',rarity:'tier3',image:'',description:'Người bảo vệ vùng đất.'},
+{id:'a4',name:'Trinh Sát Rừng Xanh',rarity:'tier1',image:'',description:'Nhanh nhẹn và linh hoạt.'}
+];
+let state=load();
+function migrateRarity(r){return ({common:'tier1',rare:'tier2',epic:'tier3',legendary:'tier4',tier1:'tier1',tier2:'tier2',tier3:'tier3',tier4:'tier4',tier5:'tier5'})[r]||'tier1';}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.characters))return {...x,characters:x.characters.map(c=>({...c,rarity:migrateRarity(c.rarity)})),history:(x.history||[]).map(h=>({...h,rarity:migrateRarity(h.rarity)})),balance:Number(x.balance??1000),cost:Number(x.cost??100)};}catch(e){}return {characters:demo.map(x=>({...x})),history:[],balance:1000,cost:100,initial:1000,claimed:false};}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+const $=id=>document.getElementById(id);
+const rarityName={tier1:'Tinh anh',tier2:'Cao thủ',tier3:'Đại cao thủ',tier4:'Chiến tướng',tier5:'Chiến Thần'};
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function imgMarkup(c,cls=''){return c.image?`<img class="${cls}" src="${safe(c.image)}" alt="${safe(c.name)}" onerror="this.style.display='none'">`:`<div class="placeholder ${cls}">✦</div>`;}
+function render(){
+ $('count').textContent=state.characters.length+' nhân vật';
+ const rarityRank={tier5:0,tier4:1,tier3:2,tier2:3,tier1:4};
+ const sortedCollection=[...state.characters].sort((a,b)=>(rarityRank[a.rarity]??4)-(rarityRank[b.rarity]??4));
+ $('collection').innerHTML=sortedCollection.map(c=>`<article class="char">${c.image?`<img src="${safe(c.image)}" alt="${safe(c.name)}" onerror="this.style.display='none'">`:`<div style="height:170px;display:grid;place-items:center;font-size:40px;background:#203a5d">✦</div>`}<div class="info"><b>${safe(c.name)}</b><span class="tag ${c.rarity}">${rarityName[c.rarity]||'Thường'}</span></div></article>`).join('')||'<p class="muted">Chưa có nhân vật. Hãy thêm trong trang quản trị.</p>';
+ const previewItems=sortedCollection.length?sortedCollection:demo;
+ const previewMarkup=previewItems.map(c=>`<div class="preview-card">${c.image?`<img src="${safe(c.image)}" alt="${safe(c.name)}" onerror="this.style.display='none'">`:'<div class="preview-placeholder">✦</div>'}<b>${safe(c.name)}</b></div>`).join('');
+ $('previewTrack').innerHTML=previewMarkup+previewMarkup;
+ $('adminList').innerHTML=state.characters.map(c=>`<div class="admin-item">${c.image?`<img src="${safe(c.image)}" alt="">`:'<div class="placeholder" style="width:45px;height:55px">✦</div>'}<div class="grow"><b>${safe(c.name)}</b><span class="small">${rarityName[c.rarity]||'Tinh anh'}</span></div><button onclick="editChar('${c.id}')">Sửa</button><button class="danger" onclick="deleteChar('${c.id}')">Xóa</button></div>`).join('')||'<p class="muted">Danh sách đang trống.</p>';
+ $('history').innerHTML=state.history.length?state.history.slice(0,30).map(h=>`<div style="padding:7px 0;border-bottom:1px solid #ffffff15"><b>${safe(h.name)}</b> <span class="tag ${h.rarity}">${rarityName[h.rarity]}</span> <span class="small">— ${safe(h.time)}</span></div>`).join(''):'Chưa có lượt mở nào.';
+}
+function showPage(which){$('gachaPage').classList.toggle('hidden',which!=='gacha');$('adminPage').classList.toggle('hidden',which!=='admin');}
+$('homeNav').onclick=()=>showPage('gacha');$('adminNav').onclick=()=>showPage('admin');
+function choose(){if(!state.characters.length)return null;return state.characters[Math.floor(Math.random()*state.characters.length)];}
+
+let audioCtx=null;
+function tone(freq,duration,type='sine',volume=.07,delay=0){
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,t);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.03);
+ }catch(e){}
+}
+function playOpeningSound(){
+ tone(220,.22,'triangle',.045,0);tone(330,.24,'triangle',.05,.22);
+ tone(440,.3,'sine',.055,.48);tone(660,.5,'sine',.06,.78);
+}
+function playRevealSound(rarity){
+ if(rarity==='tier5'){
+  tone(523,.35,'triangle',.09,0);tone(659,.38,'triangle',.09,.12);
+  tone(784,.45,'sine',.085,.25);tone(1047,.8,'sine',.09,.42);
+ }else if(rarity==='tier4'){
+  tone(494,.3,'triangle',.08,0);tone(622,.36,'triangle',.08,.14);
+  tone(831,.62,'sine',.085,.3);
+ }else if(rarity==='tier3'){
+  tone(440,.3,'triangle',.075,0);tone(554,.35,'triangle',.075,.12);
+  tone(740,.55,'sine',.08,.28);
+ }else if(rarity==='tier2'){
+  tone(440,.22,'sine',.065,0);tone(660,.42,'triangle',.07,.16);
+ }else{
+  tone(330,.16,'sine',.045,0);tone(392,.24,'sine',.05,.13);
+ }
+}
+
+
+
+const openingMusic=$('openingMusic');
+let musicEnabled=true, musicFadeTimer=null;
+async function startOpeningMusic(){
+ if(!musicEnabled||!openingMusic)return;
+ try{if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null;}openingMusic.pause();openingMusic.currentTime=0;openingMusic.volume=.72;await openingMusic.play();}catch(e){$('musicToggle').textContent='♫ CHẠM ĐỂ BẬT NHẠC';}
+}
+function fadeOpeningMusic(){
+ if(!openingMusic||openingMusic.paused)return;
+ if(musicFadeTimer)clearInterval(musicFadeTimer);
+ musicFadeTimer=setInterval(()=>{openingMusic.volume=Math.max(0,openingMusic.volume-.06);if(openingMusic.volume<=.01){openingMusic.pause();openingMusic.currentTime=0;openingMusic.volume=.72;clearInterval(musicFadeTimer);musicFadeTimer=null;}},90);
+}
+$('musicToggle').onclick=async()=>{
+ musicEnabled=!musicEnabled;
+ $('musicToggle').textContent=musicEnabled?'♫ ÂM THANH: BẬT':'♫ ÂM THANH: TẮT';
+ if(musicEnabled){if(opening || $('winOverlay').classList.contains('show'))startOpeningMusic();}else{openingMusic.pause();}
+};
+
+const rarityColor={tier1:'#b9c4d4',tier2:'#75c8ff',tier3:'#b49aff',tier4:'#f0a85e',tier5:'#ffe27a'};
+function impactSound(rarity){
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const t=audioCtx.currentTime;
+  // Deep synthesized impact + short noise burst.
+  const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(rarity==='tier5'||rarity==='tier4'?115:rarity==='tier3'?95:75,t);
+  osc.frequency.exponentialRampToValueAtTime(34,t+.34);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.42,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.48);
+  osc.connect(g);g.connect(audioCtx.destination);osc.start(t);osc.stop(t+.5);
+  const len=Math.floor(audioCtx.sampleRate*.22),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+  const noise=audioCtx.createBufferSource(),ng=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+  noise.buffer=buf;filter.type='lowpass';filter.frequency.value=rarity==='tier5'||rarity==='tier4'?1800:950;
+  ng.gain.setValueAtTime(rarity==='tier5'||rarity==='tier4'?.25:.17,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  noise.connect(filter);filter.connect(ng);ng.connect(audioCtx.destination);noise.start(t);
+  if(rarity==='tier5'||rarity==='tier4'){tone(784,.65,'triangle',.1,.12);tone(1047,.85,'sine',.11,.32);}
+  else if(rarity==='tier3'){tone(660,.5,'triangle',.09,.15);}
+  else if(rarity==='tier2'){tone(523,.35,'sine',.07,.12);}
+ }catch(e){}
+}
+function makeReelCard(c){
+ return `<div class="reel-card">${c.image?`<img src="${safe(c.image)}" alt="">`:'<div class="reel-placeholder">✦</div>'}<b>${safe(c.name)}</b></div>`;
+}
+function showWinner(c,got){
+ const win=$('winOverlay'),panel=$('winPanel'),rarity=rarityName[c.rarity]||'Thường';
+ panel.className='win-panel';
+ $('winRarity').textContent='✦ '+rarity.toUpperCase()+' ✦';
+ $('winArt').innerHTML=c.image?`<img class="win-art" src="${safe(c.image)}" alt="">`:'<div class="win-art-placeholder">✦</div>';
+ $('winName').textContent=c.name;
+ $('winDesc').textContent=c.description||'Bạn đã nhận được phần thưởng!';
+ $('multiRewards').innerHTML=got.length>1?`<div style="max-height:130px;overflow:auto;text-align:left;margin:12px 0;padding:10px;border-radius:10px;background:#ffffff0b">${got.map(x=>`<div style="padding:4px;border-bottom:1px solid #ffffff15;color:${rarityColor[x.rarity]}">✦ ${safe(x.name)} — ${rarityName[x.rarity]}</div>`).join('')}</div><div class="small">Phần thưởng nổi bật nhất trong ${got.length} lượt</div>`:'';
+ win.classList.add('show');
+}
+$('winClose').onclick=()=>{$('winOverlay').classList.remove('show');fadeOpeningMusic();};
+let opening=false;
+function pull(){
+ if(opening)return;
+ if(!state.characters.length){alert('Hãy thêm ít nhất một nhân vật trong trang quản trị.');return;}
+ opening=true;
+ document.querySelector('.banner').classList.add('is-opening');
+ startOpeningMusic();
+ const button=$('pull1');button.disabled=true;
+ const reward=choose();
+ if(!reward){opening=false;button.disabled=false;return;}
+ state.history.unshift({name:reward.name,rarity:reward.rarity,time:new Date().toLocaleString('vi-VN')});
+ save();
+ $('reelOverlay').classList.add('show');
+ $('reelStatus').textContent='ĐANG TRIỆU HỒI — CHỜ PHẦN THƯỞNG...';
+ const track=$('reelTrack'),viewport=track.parentElement;
+ track.style.transition='none';track.style.transform='translateX(0px)';
+ const strip=[];
+ for(let i=0;i<44;i++)strip.push(state.characters[Math.floor(Math.random()*state.characters.length)]);
+ const winIndex=39;
+ strip[winIndex]=reward;
+ track.innerHTML=strip.map(c=>makeReelCard(c)).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const winning=track.children[winIndex];
+  const cardRect=winning.getBoundingClientRect(),viewRect=viewport.getBoundingClientRect();
+  const currentCenter=cardRect.left-viewRect.left+cardRect.width/2;
+  const target=viewRect.width/2-currentCenter;
+  playOpeningSound();
+  let ticks=0;
+  const tickTimer=setInterval(()=>{tone(150+(ticks%5)*28,.045,'square',.025);ticks++;},95);
+  track.style.transition='transform 6.2s cubic-bezier(.06,.78,.08,1)';
+  track.style.transform=`translateX(${target}px)`;
+  let completed=false;
+  const finish=()=>{
+   if(completed)return;completed=true;clearInterval(tickTimer);
+   $('reelStatus').textContent='ĐÃ KHÓA PHẦN THƯỞNG!';
+   impactSound(reward.rarity);
+   setTimeout(()=>{
+    $('reelOverlay').classList.remove('show');
+    document.querySelector('.banner').classList.remove('is-opening');
+    showWinner(reward,[reward]);
+    opening=false;button.disabled=false;
+   },500);
+  };
+  track.addEventListener('transitionend',function onEnd(e){
+   if(e.propertyName!=='transform')return;
+   track.removeEventListener('transitionend',onEnd);finish();
+  });
+  setTimeout(finish,6700);
+ }));
+}
+$('pull1').onclick=()=>pull();
+$('clearHistory').onclick=()=>{if(confirm('Xóa toàn bộ lịch sử?')){state.history=[];save();}};
+$('charForm').onsubmit=async e=>{e.preventDefault();let id=$('editId').value||('c'+Date.now());let old=state.characters.find(c=>c.id===id);let image=old?.image||'';let file=$('imageFile').files[0];if(file){if(file.size>1200000){alert('Ảnh quá lớn. Vui lòng chọn ảnh dưới 1,2 MB.');return;}image=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+let c={id,name:$('name').value.trim(),rarity:$('rarity').value,image,description:$('description').value.trim()};let i=state.characters.findIndex(x=>x.id===id);if(i>=0)state.characters[i]=c;else state.characters.push(c);resetForm();save();};
+function resetForm(){$('charForm').reset();$('editId').value='';$('formTitle').textContent='Thêm nhân vật';$('imageFile').value='';}
+window.editChar=id=>{let c=state.characters.find(x=>x.id===id);if(!c)return;$('editId').value=c.id;$('name').value=c.name;$('rarity').value=c.rarity;$('description').value=c.description||'';$('formTitle').textContent='Chỉnh sửa nhân vật';window.scrollTo({top:0,behavior:'smooth'});};
+window.deleteChar=id=>{let c=state.characters.find(x=>x.id===id);if(c&&confirm('Xóa "'+c.name+'"?')){state.characters=state.characters.filter(x=>x.id!==id);save();}};
+$('cancelEdit').onclick=resetForm;
+$('resetDemo').onclick=()=>{if(confirm('Khôi phục 4 nhân vật mẫu? Danh sách hiện tại sẽ bị thay thế.')){state.characters=demo.map(x=>({...x}));save();}};
+render();
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('winOverlay').classList.contains('show')){$('winOverlay').classList.remove('show');fadeOpeningMusic();}});
+</script>
+</body></html>
