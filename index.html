@@ -200,14 +200,7 @@ body.screen-hit{animation:none!important}
 <section id="adminPage" class="hidden">
 <div class="hero"><div class="eyebrow">QUẢN TRỊ DỮ LIỆU CHUNG</div><h1>QUẢN TRỊ BỘ SƯU TẬP</h1><p class="sub">Thêm nhân vật, tải ảnh từ thiết bị và chọn cấp độ hiếm. Mọi nhân vật có tỷ lệ xuất hiện bằng nhau.</p></div>
 <div class="notice" id="connectionStatus">Đang kết nối dữ liệu chung...</div>
-<div class="panel" id="adminLoginPanel" style="max-width:520px;margin:0 auto 18px">
-<h2>Đăng nhập quản trị</h2><p class="small">Người chơi không cần đăng nhập. Chỉ quản trị viên mới cần đăng nhập để thay đổi danh sách chung.</p>
-<div class="field"><label for="adminEmail">Email quản trị</label><input id="adminEmail" type="email" autocomplete="username" placeholder="Email đã tạo trong Supabase"></div>
-<div class="field"><label for="adminPassword">Mật khẩu</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu quản trị"></div>
-<div class="actions" style="justify-content:flex-start"><button class="primary" id="adminLoginBtn" type="button">Đăng nhập</button><button class="ghost hidden" id="adminLogoutBtn" type="button">Đăng xuất</button></div>
-<p class="small" id="adminAuthMessage"></p>
-</div>
-<div class="admin-grid hidden" id="adminTools">
+<div class="admin-grid" id="adminTools">
 <div class="panel"><h2 id="formTitle">Thêm nhân vật</h2><form id="charForm">
 <input type="hidden" id="editId">
 <div class="field"><label for="name">Tên nhân vật *</label><input id="name" required maxlength="50" placeholder="Ví dụ: Chiến binh Ánh Sáng"></div>
@@ -233,7 +226,6 @@ body.screen-hit{animation:none!important}
 const SUPABASE_URL='https://yafssneqgebtqaeopoog.supabase.co';
 const SUPABASE_KEY='sb_publishable_czXm1r2jFdszUIARt6vIjw_2RqaDG9h';
 const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let adminSession=null;
 const KEY='arenaGacha_v1';
 const demo=[
 {id:'a1',name:'Kiếm Sĩ Bình Minh',rarity:'tier5',image:'',description:'Chiến binh Chiến Thần.'},
@@ -264,11 +256,7 @@ function render(){
  $('adminList').innerHTML=state.characters.map(c=>`<div class="admin-item">${c.image?`<img src="${safe(c.image)}" alt="">`:'<div class="placeholder" style="width:45px;height:55px">✦</div>'}<div class="grow"><b>${safe(c.name)}</b><span class="small">${rarityName[c.rarity]||'Tinh anh'}</span></div><button onclick="editChar('${c.id}')">Sửa</button><button class="danger" onclick="deleteChar('${c.id}')">Xóa</button></div>`).join('')||'<p class="muted">Danh sách đang trống.</p>';
  $('history').innerHTML=state.history.length?state.history.slice(0,30).map(h=>`<div style="padding:7px 0;border-bottom:1px solid #ffffff15"><b>${safe(h.name)}</b> <span class="tag ${h.rarity}">${rarityName[h.rarity]}</span> <span class="small">— ${safe(h.time)}</span></div>`).join(''):'Chưa có lượt mở nào.';
 }
-function showPage(which){$('gachaPage').classList.toggle('hidden',which!=='gacha');$('adminPage').classList.toggle('hidden',which!=='admin');if(which==='admin')updateAdminUI();}
-function updateAdminUI(){const ok=!!adminSession;$('adminTools').classList.toggle('hidden',!ok);$('adminLogoutBtn').classList.toggle('hidden',!ok);$('adminLoginBtn').classList.toggle('hidden',ok);$('adminEmail').disabled=ok;$('adminPassword').disabled=ok;$('adminAuthMessage').textContent=ok?'Đã đăng nhập quản trị.': 'Vui lòng đăng nhập bằng tài khoản đã được cấp quyền quản trị.';}
-$('adminLoginBtn').onclick=async()=>{const {data,error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error){$('adminAuthMessage').textContent='Đăng nhập thất bại: '+error.message;return;}adminSession=data.session;const {data:adminRow,error:adminErr}=await supabase.from('arena_admins').select('user_id').eq('user_id',data.user.id).maybeSingle();if(adminErr||!adminRow){await supabase.auth.signOut();adminSession=null;$('adminAuthMessage').textContent='Tài khoản này chưa được cấp quyền quản trị trong Supabase.';updateAdminUI();return;}updateAdminUI();};
-$('adminLogoutBtn').onclick=async()=>{await supabase.auth.signOut();adminSession=null;updateAdminUI();};
-supabase.auth.getSession().then(async({data})=>{adminSession=data.session;if(adminSession){const {data:row}=await supabase.from('arena_admins').select('user_id').eq('user_id',adminSession.user.id).maybeSingle();if(!row){await supabase.auth.signOut();adminSession=null;}}updateAdminUI();});
+function showPage(which){$('gachaPage').classList.toggle('hidden',which!=='gacha');$('adminPage').classList.toggle('hidden',which!=='admin');}
 $('homeNav').onclick=()=>showPage('gacha');$('adminNav').onclick=()=>showPage('admin');
 function choose(){if(!state.characters.length)return null;return state.characters[Math.floor(Math.random()*state.characters.length)];}
 
@@ -413,12 +401,12 @@ function pull(){
 }
 $('pull1').onclick=()=>pull();
 $('clearHistory').onclick=()=>{if(confirm('Xóa toàn bộ lịch sử?')){state.history=[];save();}};
-$('charForm').onsubmit=async e=>{e.preventDefault();if(!adminSession){alert('Vui lòng đăng nhập quản trị.');return;}try{let id=$('editId').value||('c'+Date.now());let old=state.characters.find(c=>c.id===id);let image=old?.image||'';let file=$('imageFile').files[0];if(file){if(file.size>1200000){alert('Ảnh quá lớn. Vui lòng chọn ảnh dưới 1,2 MB.');return;}image=await uploadCharacterImage(file,id);}let c={id,name:$('name').value.trim(),rarity:$('rarity').value,image,description:$('description').value.trim()};await saveCharacter(c,!old);resetForm();status('Đã đồng bộ nhân vật lên dữ liệu chung.');}catch(err){alert('Không thể lưu nhân vật: '+err.message);}};
+$('charForm').onsubmit=async e=>{e.preventDefault();try{let id=$('editId').value||('c'+Date.now());let old=state.characters.find(c=>c.id===id);let image=old?.image||'';let file=$('imageFile').files[0];if(file){if(file.size>1200000){alert('Ảnh quá lớn. Vui lòng chọn ảnh dưới 1,2 MB.');return;}image=await uploadCharacterImage(file,id);}let c={id,name:$('name').value.trim(),rarity:$('rarity').value,image,description:$('description').value.trim()};await saveCharacter(c,!old);resetForm();status('Đã đồng bộ nhân vật lên dữ liệu chung.');}catch(err){alert('Không thể lưu nhân vật: '+err.message);}};
 function resetForm(){$('charForm').reset();$('editId').value='';$('formTitle').textContent='Thêm nhân vật';$('imageFile').value='';}
 window.editChar=id=>{let c=state.characters.find(x=>x.id===id);if(!c)return;$('editId').value=c.id;$('name').value=c.name;$('rarity').value=c.rarity;$('description').value=c.description||'';$('formTitle').textContent='Chỉnh sửa nhân vật';window.scrollTo({top:0,behavior:'smooth'});};
-window.deleteChar=async id=>{let c=state.characters.find(x=>x.id===id);if(!adminSession){alert('Vui lòng đăng nhập quản trị.');return;}if(c&&confirm('Xóa "'+c.name+'" khỏi danh sách chung?')){const {error}=await supabase.from('characters').delete().eq('id',id);if(error){alert('Không thể xóa: '+error.message);return;}await refreshCharacters();status('Đã xóa nhân vật khỏi dữ liệu chung.');}};
+window.deleteChar=async id=>{let c=state.characters.find(x=>x.id===id);if(c&&confirm('Xóa "'+c.name+'" khỏi danh sách chung?')){const {error}=await supabase.from('characters').delete().eq('id',id);if(error){alert('Không thể xóa: '+error.message);return;}await refreshCharacters();status('Đã xóa nhân vật khỏi dữ liệu chung.');}};
 $('cancelEdit').onclick=resetForm;
-$('importLocal').onclick=async()=>{if(!adminSession){alert('Vui lòng đăng nhập quản trị.');return;}try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(!old||!Array.isArray(old.characters)||!old.characters.length){alert('Không tìm thấy dữ liệu nhân vật cũ trên trình duyệt này.');return;}if(!confirm('Nhập '+old.characters.length+' nhân vật từ dữ liệu cũ lên danh sách chung?'))return;for(const c0 of old.characters){const c={...c0,rarity:migrateRarity(c0.rarity)};let image=c.image||'';if(image.startsWith('data:')){const blob=await (await fetch(image)).blob();const file=new File([blob],(c.id||'character')+'.jpg',{type:blob.type||'image/jpeg'});image=await uploadCharacterImage(file,c.id||('c'+Date.now()));}await supabase.from('characters').upsert({id:c.id||('c'+Date.now()),name:c.name,rarity:c.rarity,image_url:image,description:c.description||'',sort_order:old.characters.indexOf(c0)}).throwOnError();}await refreshCharacters();alert('Đã nhập dữ liệu cũ lên hệ thống chung.');}catch(err){alert('Nhập dữ liệu thất bại: '+err.message);}};
+$('importLocal').onclick=async()=>{try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(!old||!Array.isArray(old.characters)||!old.characters.length){alert('Không tìm thấy dữ liệu nhân vật cũ trên trình duyệt này.');return;}if(!confirm('Nhập '+old.characters.length+' nhân vật từ dữ liệu cũ lên danh sách chung?'))return;for(const c0 of old.characters){const c={...c0,rarity:migrateRarity(c0.rarity)};let image=c.image||'';if(image.startsWith('data:')){const blob=await (await fetch(image)).blob();const file=new File([blob],(c.id||'character')+'.jpg',{type:blob.type||'image/jpeg'});image=await uploadCharacterImage(file,c.id||('c'+Date.now()));}await supabase.from('characters').upsert({id:c.id||('c'+Date.now()),name:c.name,rarity:c.rarity,image_url:image,description:c.description||'',sort_order:old.characters.indexOf(c0)}).throwOnError();}await refreshCharacters();alert('Đã nhập dữ liệu cũ lên hệ thống chung.');}catch(err){alert('Nhập dữ liệu thất bại: '+err.message);}};
 (async()=>{try{await refreshCharacters();status('Đã kết nối dữ liệu chung. Danh sách được đồng bộ từ Supabase.');}catch(err){status('Chưa thiết lập cơ sở dữ liệu. Hãy chạy setup.sql trong Supabase SQL Editor. Chi tiết: '+err.message,true);}})();
 supabase.channel('arena-characters-live').on('postgres_changes',{event:'*',schema:'public',table:'characters'},()=>refreshCharacters().catch(e=>status(e.message,true))).subscribe();
 render();
