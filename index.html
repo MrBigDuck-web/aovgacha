@@ -198,9 +198,9 @@ body.screen-hit{animation:none!important}
 <div class="section-head"><h2>LỊCH SỬ NHẬN</h2><button class="ghost" id="clearHistory">Xóa lịch sử</button></div><div id="history" class="panel muted">Chưa có lượt mở nào.</div>
 </section>
 <section id="adminPage" class="hidden">
-<div class="hero"><div class="eyebrow">QUẢN TRỊ DỮ LIỆU CHUNG</div><h1>QUẢN TRỊ BỘ SƯU TẬP</h1><p class="sub">Thêm nhân vật, tải ảnh từ thiết bị và chọn cấp độ hiếm. Mọi nhân vật có tỷ lệ xuất hiện bằng nhau.</p></div>
-<div class="notice" id="connectionStatus">Đang kết nối dữ liệu chung...</div>
-<div class="admin-grid" id="adminTools">
+<div class="hero"><div class="eyebrow">CẤU HÌNH RIÊNG CỦA BẠN</div><h1>QUẢN TRỊ BỘ SƯU TẬP</h1><p class="sub">Thêm nhân vật, tải ảnh từ thiết bị và chọn cấp độ hiếm. Mọi nhân vật có tỷ lệ xuất hiện bằng nhau.</p></div>
+<div class="notice">Lưu ý: dữ liệu hiện được lưu cục bộ bằng trình duyệt (localStorage). Nếu xóa dữ liệu trình duyệt hoặc đổi thiết bị, dữ liệu có thể không còn.</div>
+<div class="admin-grid">
 <div class="panel"><h2 id="formTitle">Thêm nhân vật</h2><form id="charForm">
 <input type="hidden" id="editId">
 <div class="field"><label for="name">Tên nhân vật *</label><input id="name" required maxlength="50" placeholder="Ví dụ: Chiến binh Ánh Sáng"></div>
@@ -211,7 +211,7 @@ body.screen-hit{animation:none!important}
 <div class="field"><label for="description">Mô tả (không bắt buộc)</label><textarea id="description" placeholder="Thông tin ngắn về nhân vật..."></textarea></div>
 <div class="actions" style="justify-content:flex-start"><button class="primary" type="submit">Lưu nhân vật</button><button type="button" id="cancelEdit" class="ghost">Làm mới</button></div>
 </form></div>
-<div class="panel"><div class="section-head"><h2>Danh sách nhân vật</h2><button id="importLocal" class="ghost">Nhập dữ liệu cũ</button></div><div id="adminList" class="admin-list"></div></div>
+<div class="panel"><div class="section-head"><h2>Danh sách nhân vật</h2><button id="resetDemo" class="ghost">Khôi phục mẫu</button></div><div id="adminList" class="admin-list"></div></div>
 </div>
 </section>
 
@@ -221,11 +221,7 @@ body.screen-hit{animation:none!important}
 <audio id="openingMusic" src="opening_music.mp3" preload="auto" loop></audio>
 </main>
 <footer>ARENA GACHA • Dự án fan-made, không phải sản phẩm chính thức của Garena hay Liên Quân Mobile.</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL='https://yafssneqgebtqaeopoog.supabase.co';
-const SUPABASE_KEY='sb_publishable_czXm1r2jFdszUIARt6vIjw_2RqaDG9h';
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const KEY='arenaGacha_v1';
 const demo=[
 {id:'a1',name:'Kiếm Sĩ Bình Minh',rarity:'tier5',image:'',description:'Chiến binh Chiến Thần.'},
@@ -235,12 +231,8 @@ const demo=[
 ];
 let state=load();
 function migrateRarity(r){return ({common:'tier1',rare:'tier2',epic:'tier3',legendary:'tier4',tier1:'tier1',tier2:'tier2',tier3:'tier3',tier4:'tier4',tier5:'tier5'})[r]||'tier1';}
-function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.characters))return {...x,characters:x.characters.map(c=>({...c,rarity:migrateRarity(c.rarity)})),history:(x.history||[]).map(h=>({...h,rarity:migrateRarity(h.rarity)}))};}catch(e){}return {characters:[],history:[]};}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.characters))return {...x,characters:x.characters.map(c=>({...c,rarity:migrateRarity(c.rarity)})),history:(x.history||[]).map(h=>({...h,rarity:migrateRarity(h.rarity)})),balance:Number(x.balance??1000),cost:Number(x.cost??100)};}catch(e){}return {characters:demo.map(x=>({...x})),history:[],balance:1000,cost:100,initial:1000,claimed:false};}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
-async function refreshCharacters(){const {data,error}=await supabase.from('characters').select('*').order('sort_order',{ascending:true});if(error)throw error;state.characters=(data||[]).map(c=>({id:c.id,name:c.name,rarity:migrateRarity(c.rarity),image:c.image_url||'',description:c.description||''}));render();}
-function status(msg,isError=false){const el=$('connectionStatus');if(el){el.textContent=msg;el.style.background=isError?'#6c2935':'#193c48';}}
-async function uploadCharacterImage(file,id){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=id+'/'+Date.now()+'.'+ext;const {error}=await supabase.storage.from('character-images').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg'});if(error)throw error;return supabase.storage.from('character-images').getPublicUrl(path).data.publicUrl;}
-async function saveCharacter(c,isNew){const payload={id:c.id,name:c.name,rarity:c.rarity,image_url:c.image||'',description:c.description||'',sort_order:Math.max(0,state.characters.findIndex(x=>x.id===c.id))};const {error}=await supabase.from('characters').upsert(payload);if(error)throw error;await refreshCharacters();}
 const $=id=>document.getElementById(id);
 const rarityName={tier1:'Tinh anh',tier2:'Cao thủ',tier3:'Đại cao thủ',tier4:'Chiến tướng',tier5:'Chiến Thần'};
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -401,14 +393,13 @@ function pull(){
 }
 $('pull1').onclick=()=>pull();
 $('clearHistory').onclick=()=>{if(confirm('Xóa toàn bộ lịch sử?')){state.history=[];save();}};
-$('charForm').onsubmit=async e=>{e.preventDefault();try{let id=$('editId').value||('c'+Date.now());let old=state.characters.find(c=>c.id===id);let image=old?.image||'';let file=$('imageFile').files[0];if(file){if(file.size>1200000){alert('Ảnh quá lớn. Vui lòng chọn ảnh dưới 1,2 MB.');return;}image=await uploadCharacterImage(file,id);}let c={id,name:$('name').value.trim(),rarity:$('rarity').value,image,description:$('description').value.trim()};await saveCharacter(c,!old);resetForm();status('Đã đồng bộ nhân vật lên dữ liệu chung.');}catch(err){alert('Không thể lưu nhân vật: '+err.message);}};
+$('charForm').onsubmit=async e=>{e.preventDefault();let id=$('editId').value||('c'+Date.now());let old=state.characters.find(c=>c.id===id);let image=old?.image||'';let file=$('imageFile').files[0];if(file){if(file.size>1200000){alert('Ảnh quá lớn. Vui lòng chọn ảnh dưới 1,2 MB.');return;}image=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+let c={id,name:$('name').value.trim(),rarity:$('rarity').value,image,description:$('description').value.trim()};let i=state.characters.findIndex(x=>x.id===id);if(i>=0)state.characters[i]=c;else state.characters.push(c);resetForm();save();};
 function resetForm(){$('charForm').reset();$('editId').value='';$('formTitle').textContent='Thêm nhân vật';$('imageFile').value='';}
 window.editChar=id=>{let c=state.characters.find(x=>x.id===id);if(!c)return;$('editId').value=c.id;$('name').value=c.name;$('rarity').value=c.rarity;$('description').value=c.description||'';$('formTitle').textContent='Chỉnh sửa nhân vật';window.scrollTo({top:0,behavior:'smooth'});};
-window.deleteChar=async id=>{let c=state.characters.find(x=>x.id===id);if(c&&confirm('Xóa "'+c.name+'" khỏi danh sách chung?')){const {error}=await supabase.from('characters').delete().eq('id',id);if(error){alert('Không thể xóa: '+error.message);return;}await refreshCharacters();status('Đã xóa nhân vật khỏi dữ liệu chung.');}};
+window.deleteChar=id=>{let c=state.characters.find(x=>x.id===id);if(c&&confirm('Xóa "'+c.name+'"?')){state.characters=state.characters.filter(x=>x.id!==id);save();}};
 $('cancelEdit').onclick=resetForm;
-$('importLocal').onclick=async()=>{try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(!old||!Array.isArray(old.characters)||!old.characters.length){alert('Không tìm thấy dữ liệu nhân vật cũ trên trình duyệt này.');return;}if(!confirm('Nhập '+old.characters.length+' nhân vật từ dữ liệu cũ lên danh sách chung?'))return;for(const c0 of old.characters){const c={...c0,rarity:migrateRarity(c0.rarity)};let image=c.image||'';if(image.startsWith('data:')){const blob=await (await fetch(image)).blob();const file=new File([blob],(c.id||'character')+'.jpg',{type:blob.type||'image/jpeg'});image=await uploadCharacterImage(file,c.id||('c'+Date.now()));}await supabase.from('characters').upsert({id:c.id||('c'+Date.now()),name:c.name,rarity:c.rarity,image_url:image,description:c.description||'',sort_order:old.characters.indexOf(c0)}).throwOnError();}await refreshCharacters();alert('Đã nhập dữ liệu cũ lên hệ thống chung.');}catch(err){alert('Nhập dữ liệu thất bại: '+err.message);}};
-(async()=>{try{await refreshCharacters();status('Đã kết nối dữ liệu chung. Danh sách được đồng bộ từ Supabase.');}catch(err){status('Chưa thiết lập cơ sở dữ liệu. Hãy chạy setup.sql trong Supabase SQL Editor. Chi tiết: '+err.message,true);}})();
-supabase.channel('arena-characters-live').on('postgres_changes',{event:'*',schema:'public',table:'characters'},()=>refreshCharacters().catch(e=>status(e.message,true))).subscribe();
+$('resetDemo').onclick=()=>{if(confirm('Khôi phục 4 nhân vật mẫu? Danh sách hiện tại sẽ bị thay thế.')){state.characters=demo.map(x=>({...x}));save();}};
 render();
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('winOverlay').classList.contains('show')){$('winOverlay').classList.remove('show');fadeOpeningMusic();}});
 </script>
